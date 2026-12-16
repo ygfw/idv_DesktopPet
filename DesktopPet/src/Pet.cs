@@ -23,7 +23,7 @@ partial class Pet : Window {
     Reminder active;
     Point down,origin;
     bool held,dragging;
-    double waveEnd,nodEnd,nextCheck,gaze,stretchEnd,nextStretch=35;
+    double waveEnd,nodEnd,nextCheck,gaze,stretchEnd;
     DateTime quietUntil;
     readonly Random random=new Random();
     static readonly Brush Ink=new SolidColorBrush(Color.FromRgb(35,47,61));
@@ -49,6 +49,8 @@ partial class Pet : Window {
     public Pet(Store storage) {
         store=storage;
         memory=store.Load();
+        if(memory.State==null)memory.State=new PetState();
+        brain=new BehaviorBrain(memory.State,random);
         Title=Brand.Name;
         WindowStyle=WindowStyle.None;
         AllowsTransparency=true;
@@ -98,7 +100,7 @@ partial class Pet : Window {
             timer.Tick+=Tick;
             timer.Start();
         };
-        Closed+=(s,e)=>{Microsoft.Win32.SystemEvents.DisplaySettingsChanged-=DisplayChanged;timer.Stop();tray.Dispose();};
+        Closed+=(s,e)=>{Microsoft.Win32.SystemEvents.DisplaySettingsChanged-=DisplayChanged;timer.Stop();tray.Dispose();Save();};
     }
     Point Pointer() {
         var p=Forms.Cursor.Position;
@@ -122,6 +124,7 @@ partial class Pet : Window {
     }
     void Greet() {
         memory.Interactions++;
+        memory.State.Interact(false);
         waveEnd=clock.Elapsed.TotalSeconds+2;
         Save();
     }
@@ -129,14 +132,43 @@ partial class Pet : Window {
         return Math.Max(0,Math.Min(1,Math.Min(left,duration-left)*4));
     }
     Motion motion;
-    double started,nextMotion=22;
-    Motion previous;
+    double started;
+    BehaviorBrain brain;
+    Activity autonomous;
+    double actionEnd;
+    void StopAutonomy(double t) {
+        if(autonomous!=Activity.Idle) {
+            motion=Motion.Idle;
+            stretchEnd=tiltEnd=0;
+            autonomous=Activity.Idle;
+        }
+        brain.Pause(t);
+    }
+    void StartAutonomy(Activity a,double t) {
+        if(a==Activity.Idle||a==Activity.Rest)return;
+        switch(a) {
+            case Activity.Stretch: actionEnd=stretchEnd=t+3;break;
+            case Activity.Tilt: actionEnd=tiltEnd=t+2.5;break;
+            default:
+                switch(a) {
+                    case Activity.Think: case Activity.Research: Play(Motion.Sit);break;
+                    case Activity.Cheer: Play(Motion.Cheer);break;
+                    case Activity.Dance: Play(Motion.Dance);break;
+                    case Activity.Sway: Play(Motion.Sway);break;
+                    case Activity.Bounce: Play(Motion.Bounce);break;
+                    default:return;
+                }
+                actionEnd=started+Actor.Duration(motion);
+                break;
+        }
+        autonomous=a;
+    }
     void Play(Motion choice) {
         double now=clock.Elapsed.TotalSeconds;
         autoMood=false;motion=choice;
         started=now;
-        if(choice!=Motion.Idle)previous=choice;
-        nextMotion=now+Actor.Duration(choice)+random.Next(55,105);
+        autonomous=Activity.Idle;
+        brain.Pause(now);
         waveEnd=stretchEnd=tiltEnd=nodEnd=0;
     }
     double stance,noticeStart;
@@ -158,30 +190,43 @@ partial class Pet : Window {
         var pose=new MenuItem {Header="扭动站姿",IsChecked=memory.Wiggle};
         pose.Click+=(s,e)=>{memory.Wiggle=!memory.Wiggle;Save();};
         submenu.Items.Add(pose);
+        var automatic=new MenuItem {Header="自主行为",IsChecked=memory.Autonomous};
+        automatic.Click+=(s,e)=>{
+            memory.Autonomous=!memory.Autonomous;
+            StopAutonomy(clock.Elapsed.TotalSeconds);
+            Save();
+        };
+        submenu.Items.Add(automatic);
         menu.Items.Add(submenu);
     }
     void Tick(object sender,EventArgs args) {
         double t=clock.Elapsed.TotalSeconds;
-        if(t>=nextCheck) {
+        bool check=t>=nextCheck;
+        if(check) {
             nextCheck=t+1;
             CheckDue();
             CompanionTick(t);
         }
         if(t-started>=Actor.Duration(motion)||dragging||waveEnd>t||nodEnd>t)motion=Motion.Idle;
-        if(!pats.Active && t>nextStretch && motion==Motion.Idle) {
-            stretchEnd=t+3;
-            nextStretch=t+random.Next(35,90);
-        }
         var mouse=Pointer();
         double dx=(mouse.X-Left-Width*.5)/Height;
         double dy=(Top+Height*.17-mouse.Y)/Height;
         double near=Math.Max(0,Math.Min(1,(.72-Math.Sqrt(dx*dx+dy*dy))*4));
-        if(!pats.Active && t-pats.Last>1.6 && t>nextMotion && motion==Motion.Idle && !dragging && near==0 && !menu.IsOpen &&
-            planner==null && notice==null && chat==null && waveEnd<t && nodEnd<t && stretchEnd<t &&
-            !memory.Tasks.Any(r=>r.FocusUntil.HasValue)) {
-            Motion choice;
-            do {choice=(Motion)random.Next(2,6);} while(choice==previous);
-            Play(choice);
+        if(check||autonomous!=Activity.Idle) {
+            bool blocked=!memory.Autonomous||held||dragging||menu.IsOpen||pats.Active||t-pats.Last<1.6||
+                planner!=null||notice!=null||dialogue!=null||chat!=null||waveEnd>t||nodEnd>t||
+                memory.Tasks.Any(r=>r.FocusUntil.HasValue);
+            if(blocked||near>0)StopAutonomy(t);
+            else if(autonomous!=Activity.Idle&&t>=actionEnd) {
+                brain.Complete(autonomous,t);
+                autonomous=Activity.Idle;
+            }
+            if(check) {
+                int hour=DateTime.Now.Hour;
+                var selected=brain.Tick(t,blocked||motion!=Motion.Idle||tiltEnd>t||stretchEnd>t,
+                    near>0,hour>=23||hour<7);
+                StartAutonomy(selected,t);
+            }
         }
         if(notice!=null && motion==Motion.Idle && !held && !menu.IsOpen && !pats.Active && pats.Hop(t)>1.1 && NeedsReaction(active,t-noticeStart,reacted)){
             reacted=true;Play(random.Next(2)==0?Motion.Cry:Motion.Angry);autoMood=true;
@@ -193,9 +238,10 @@ partial class Pet : Window {
         if(pats.Update(t,touching,dx,-dy,available)){
             if(emotional)Play(Motion.Idle);
             if(notice!=null)reacted=true;
+            memory.State.Interact(false);
             memory.Interactions++;
             Save();
-            nextStretch=Math.Max(nextStretch,t+6);
+            brain.Pause(t);
         }
         double hop=pats.Hop(t);
         if(wasPatting && hop==0){memory.Wiggle=!memory.Wiggle;Save();}
@@ -271,6 +317,7 @@ partial class Pet : Window {
     void Finish(Reminder r) {
         r.FocusUntil=null;r.Snooze=null;
         r.Completed=DateTime.UtcNow;
+        memory.State.Interact(true);
         Save();Dismiss(r);RefreshPlan();
         if(random.Next(3)==0)Play(Motion.Cheer);
         else {waveEnd=0;nodEnd=clock.Elapsed.TotalSeconds+1.1;}

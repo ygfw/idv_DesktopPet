@@ -18,6 +18,8 @@ public class Reminder {
 public class Memory {
     public int Schema=1;
     public bool Wiggle;
+    public bool Autonomous=true;
+    public PetState State=new PetState();
     public int Interactions;
     public string Display;
     public double? OffsetX,OffsetY;

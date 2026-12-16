@@ -72,7 +72,7 @@ partial class Pet {
             lastMinute=now;RefreshPlan();
         }
         UpdateStatus();
-        if(!memory.Chat||t<nextChat||dragging||notice!=null||planner!=null||dialogue!=null||chat!=null||
+        if(held||menu.IsOpen||pats.Active||motion!=Motion.Idle||autonomous!=Activity.Idle||!memory.Chat||t<nextChat||dragging||notice!=null||planner!=null||dialogue!=null||chat!=null||
             memory.Tasks.Any(r=>r.FocusUntil.HasValue))return;
         nextChat=t+random.Next(memory.MinMinutes*60,memory.MaxMinutes*60+1);
         Say(PickLine());
