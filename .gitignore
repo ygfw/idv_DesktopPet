@@ -1,5 +1,6 @@
 build/
 *.exe
+!Release/*.exe
 *.glb
 *.gltf
 model/*.bin

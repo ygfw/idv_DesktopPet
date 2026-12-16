@@ -2,7 +2,15 @@
 
 一个可以换模型的桌面宠物。拖动、点击打招呼、抚摸、待机动作、待办提醒和闲聊都在程序里。
 
-这个仓库只有代码和一个方块占位模型。角色模型、贴图、安装包和本机记忆都不在这里。请只放入你有权使用的模型。
+源码在 `DesktopPet`，带角色的安装包在 `Release`。本机记忆不会上传。换模型时请只放入你有权使用的模型。
+
+## 直接下载安装包
+
+| 文件 | 说明 |
+|---|---|
+| [Hernando-1.7.1-Setup.exe](Release/Hernando-1.7.1-Setup.exe) | 赫南多 1.7.1 |
+| [LucaPet-Share-1.7.1-Setup.exe](Release/LucaPet-Share-1.7.1-Setup.exe) | 卢卡分享版 1.7.1 |
+| [LucaPet-Private-1.7.1-Setup.exe](Release/LucaPet-Private-1.7.1-Setup.exe) | 卢卡自用版 1.7.1 |
 
 ## 换成自己的模型
 
