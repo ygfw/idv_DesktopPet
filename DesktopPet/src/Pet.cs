@@ -27,8 +27,8 @@ partial class Pet : Window {
     DateTime quietUntil;
     readonly Random random=new Random();
     static readonly Brush Ink=new SolidColorBrush(Color.FromRgb(35,47,61));
-    static readonly Brush Teal=new SolidColorBrush(Color.FromRgb(38,105,94));
-    static readonly Brush Paper=new SolidColorBrush(Color.FromRgb(254,250,241));
+    static readonly Brush Teal=new SolidColorBrush(Color.FromRgb(23,100,96));
+    static readonly Brush Paper=new SolidColorBrush(Color.FromRgb(241,246,245));
 
     [STAThread] static void Main() {
         bool first;
@@ -313,7 +313,7 @@ partial class Pet : Window {
     }
     static Button ButtonFor(string title,Action action,bool primary) {
         var button=new Button {Content=title,Background=primary?Teal:Brushes.White,Foreground=primary?Brushes.White:Ink,
-            Padding=new Thickness(12,6,12,6),BorderThickness=new Thickness(0),Margin=new Thickness(0,4,7,4),Cursor=Cursors.Hand};
+            Padding=new Thickness(12,6,12,6),Template=SoftButton,BorderBrush=primary?Teal:LineBrush,BorderThickness=new Thickness(1),Margin=new Thickness(0,4,7,4),Cursor=Cursors.Hand};
         button.Click+=(s,e)=>action();
         return button;
     }
@@ -321,7 +321,9 @@ partial class Pet : Window {
     Window PanelWindow(string title,double width,StackPanel panel) {
         return new Window {Title=title,Owner=this,Width=width,Background=Paper,Foreground=Ink,FontFamily=new FontFamily("Microsoft YaHei UI"),
             FontSize=14,SizeToContent=SizeToContent.Height,ResizeMode=ResizeMode.NoResize,WindowStartupLocation=WindowStartupLocation.CenterScreen,
-            Content=new Border {Padding=new Thickness(20),Child=panel}};
+            MaxHeight=SystemParameters.WorkArea.Height-16,
+            Content=new ScrollViewer {Background=Paper,VerticalScrollBarVisibility=ScrollBarVisibility.Auto,
+                Content=new Border {Padding=new Thickness(20),Child=panel}}};
     }
     static string When(Reminder r) {return r.Due.ToLocalTime().ToString("yyyy-MM-dd HH:mm");}
     void PositionNotice() { PlaceBubble(notice,false); }

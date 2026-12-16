@@ -21,7 +21,7 @@ partial class Pet {
     static readonly Brush Muted=new SolidColorBrush(Color.FromRgb(81,102,104));
     static TextBox Input(int length) {
         return new TextBox {MaxLength=length,Padding=new Thickness(8),Margin=new Thickness(0,3,5,7),
-            BorderBrush=Brushes.LightGray,FontSize=15,Foreground=Ink,Background=Brushes.White};
+            BorderBrush=LineBrush,FontSize=15,Foreground=Ink,Background=Brushes.White};
     }
     static Border Card(UIElement child,Brush color) {
         return new Border {Background=color,CornerRadius=new CornerRadius(12),Padding=new Thickness(16),
@@ -49,12 +49,13 @@ partial class Pet {
             if(e.Key==Key.Escape) {if(editing!=null) ResetInput();else planner.Close();e.Handled=true;}
             if(e.Key==Key.F && Keyboard.Modifiers==ModifierKeys.Control){search.Focus();e.Handled=true;}
         };
-        var layout=new DockPanel();
+        var layout=new DockPanel{Background=Fog};
         planner.Content=layout;
         var rail=new StackPanel {Margin=new Thickness(15,22,15,12)};
         var side=new ScrollViewer {Width=Math.Min(286,width*.34),Background=Mist,Content=rail,VerticalScrollBarVisibility=ScrollBarVisibility.Auto};
         DockChild(layout,side,Dock.Left);
-        var brand=Label(Brand.Name+"  /  我的待办",20);brand.FontWeight=FontWeights.Bold;
+        var brand=WorkshopTitle("我的待办","选择日期，安排下一步");
+        brand.Margin=new Thickness(-15,-22,-15,0);
         rail.Children.Add(brand);
         calendar=new StackPanel {Margin=new Thickness(0,18,0,14)};
         rail.Children.Add(calendar);
@@ -67,6 +68,7 @@ partial class Pet {
         chatToggle=new CheckBox {Content="偶尔说句话",IsChecked=memory.Chat,Margin=new Thickness(0,16,0,8)};
         chatToggle.Click+=(s,e)=>{if(memory.Chat!=chatToggle.IsChecked)ToggleChat();};
         rail.Children.Add(chatToggle);
+        rail.Children.Add(ButtonFor("和卢卡聊天",TalkAI,true));
         rail.Children.Add(ButtonFor("对话设置",DialogueSettings,false));
         var body=new DockPanel {Margin=new Thickness(width<740?12:24,20,width<740?12:24,12)};
         layout.Children.Add(body);
