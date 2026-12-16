@@ -57,12 +57,20 @@ partial class Pet : Window {
         Background=null;
         ResizeMode=ResizeMode.NoResize;
         Topmost=memory.OnTop;
+#if LUCA_PREVIEW
+        ShowInTaskbar=true;
+#else
         ShowInTaskbar=false;
+#endif
         ShowActivated=false;
         WindowStartupLocation=WindowStartupLocation.Manual;
         Mount(CreateActor());
         ResizePet(memory.Height);
+#if LUCA_PREVIEW
+        Left=(SystemParameters.WorkArea.Width-Width)/2;Top=(SystemParameters.WorkArea.Height-Height)/2;
+#else
         RestorePosition();
+#endif
         LoadDialogue();
         MouseLeftButtonDown+=(s,e)=>{
             held=true;
@@ -80,8 +88,10 @@ partial class Pet : Window {
             if(!held) return;
             if(dragging) DragTo(Pointer(),true);
             else Greet();
+            bool moved=dragging;
             held=false;dragging=false;
             ReleaseMouseCapture();
+            ReactAI(moved?"被拖动后放下":"被点击打招呼");
         };
         LostMouseCapture+=(s,e)=>{
             if(held&&dragging) DragTo(Pointer(),true);
@@ -206,6 +216,7 @@ partial class Pet : Window {
             nextCheck=t+1;
             CheckDue();
             CompanionTick(t);
+            ReactAI(null);
         }
         if(t-started>=Actor.Duration(motion)||dragging||waveEnd>t||nodEnd>t)motion=Motion.Idle;
         var mouse=Pointer();
@@ -214,7 +225,7 @@ partial class Pet : Window {
         double near=Math.Max(0,Math.Min(1,(.72-Math.Sqrt(dx*dx+dy*dy))*4));
         if(check||autonomous!=Activity.Idle) {
             bool blocked=!memory.Autonomous||held||dragging||menu.IsOpen||pats.Active||t-pats.Last<1.6||
-                planner!=null||notice!=null||smart!=null||dialogue!=null||chat!=null||waveEnd>t||nodEnd>t||
+                planner!=null||notice!=null||conversation!=null||smart!=null||dialogue!=null||chat!=null||waveEnd>t||nodEnd>t||
                 memory.Tasks.Any(r=>r.FocusUntil.HasValue);
             if(blocked||near>0)StopAutonomy(t);
             else if(autonomous!=Activity.Idle&&t>=actionEnd) {
@@ -242,6 +253,7 @@ partial class Pet : Window {
             memory.Interactions++;
             Save();
             brain.Pause(t);
+            ReactAI("被摸头");
         }
         double hop=pats.Hop(t);
         if(wasPatting && hop==0){memory.Wiggle=!memory.Wiggle;Save();}
@@ -275,6 +287,7 @@ partial class Pet : Window {
         menu.Items.Clear();
         AddItem("我的待办  ·  "+memory.Tasks.Count(r=>!r.Completed.HasValue&&!r.Idea),Plan);
         AddItem("对话设置",DialogueSettings);
+        AddItem("和卢卡聊天 · AI 待办",TalkAI);
         AddItem("智能设置 · DeepSeek",SmartSettings);
         AddItem(memory.Chat?"关闭闲聊":"开启闲聊",ToggleChat);
         AddMotions();

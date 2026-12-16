@@ -9,6 +9,7 @@ partial class Pet {
     Window smart;
     void SmartSettings() {
         if(smart!=null){smart.Activate();return;}
+        generation++;
         var folder=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),Brand.Folder);
         var vault=new KeyStore(folder);
         var panel=new StackPanel();
@@ -22,7 +23,13 @@ partial class Pet {
         panel.Children.Add(Label("DeepSeek 连接设置",21));
         panel.Children.Add(saved);
         panel.Children.Add(key);
-        panel.Children.Add(Label("仅在点击测试时向 DeepSeek 请求模型列表。测试不会保存输入，也不会发送待办或聊天内容。",13));
+        panel.Children.Add(Label("测试连接只请求模型列表。测试不会保存输入，也不会发送待办或聊天内容。",13));
+        var touch=new CheckBox{Content="AI 互动反馈（点击、摸头、拖动，每 45 秒最多一次）",IsChecked=memory.AITouch};
+        var thought=new CheckBox{Content="AI 自主思考（白天，每 30 分钟最多一次）",IsChecked=memory.AIThought};
+        panel.Children.Add(touch);panel.Children.Add(thought);
+        panel.Children.Add(Label("开启后会发送事件类型及角色属性，消耗 API 额度。关闭闲聊可暂停两项。",13));
+        touch.Click+=(s,e)=>{generation++;memory.AITouch=touch.IsChecked==true;Save();};
+        thought.Click+=(s,e)=>{generation++;memory.AIThought=thought.IsChecked==true;Save();};
         panel.Children.Add(status);
         var row=Row();
         panel.Children.Add(row);

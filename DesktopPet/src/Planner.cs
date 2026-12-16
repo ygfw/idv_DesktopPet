@@ -86,7 +86,7 @@ partial class Pet {
         };
         compose.Children.Add(taskText);
         compose.Children.Add(Note("下一步（选填）  比如，打开文档写一个标题"));
-        stepText=Input(100);compose.Children.Add(stepText);
+        stepText=Input(340);compose.Children.Add(stepText);
         var dates=new WrapPanel();
         dateCaption=Label("",14);dateCaption.Width=96;
         dates.Children.Add(dateCaption);

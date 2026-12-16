@@ -61,7 +61,11 @@ partial class Actor : Viewport3D
                 }
             }
             uv.Freeze();
-            meshes=new MeshGeometry3D[input.ReadInt32()];
+#if LUCA_PREVIEW
+        meshes=new MeshGeometry3D[2];
+#else
+        meshes=new MeshGeometry3D[input.ReadInt32()];
+#endif
             for(int i=0;i<meshes.Length;i++) {
                 var png=new BitmapImage();
                 png.BeginInit();

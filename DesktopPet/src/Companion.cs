@@ -50,7 +50,7 @@ partial class Pet {
         if(chat!=null)chat.Close();
     }
     void PlaceChat() { PlaceBubble(chat,true); }
-    void Say(string line,int previewSeconds=0) {
+    void Say(string line,int previewSeconds=0,bool tilt=true) {
         if((!memory.Chat&&previewSeconds==0)||notice!=null)return;
         HideChat();
         var text=Label(line,14);
@@ -62,7 +62,7 @@ partial class Pet {
         chat.MouseLeftButtonDown+=(s,e)=>HideChat();
         chat.SizeChanged+=(s,e)=>PlaceChat();
         chatEnd=clock.Elapsed.TotalSeconds+(previewSeconds>0?previewSeconds:memory.Seconds);
-        tiltEnd=clock.Elapsed.TotalSeconds+2.5;
+        if(tilt)tiltEnd=clock.Elapsed.TotalSeconds+2.5;
         PlaceChat();chat.Show();PlaceChat();
     }
     void CompanionTick(double t) {
@@ -72,7 +72,7 @@ partial class Pet {
             lastMinute=now;RefreshPlan();
         }
         UpdateStatus();
-        if(held||menu.IsOpen||pats.Active||motion!=Motion.Idle||autonomous!=Activity.Idle||!memory.Chat||t<nextChat||dragging||notice!=null||planner!=null||smart!=null||dialogue!=null||chat!=null||
+        if(held||menu.IsOpen||pats.Active||motion!=Motion.Idle||autonomous!=Activity.Idle||!memory.Chat||t<nextChat||dragging||notice!=null||planner!=null||conversation!=null||smart!=null||dialogue!=null||chat!=null||
             memory.Tasks.Any(r=>r.FocusUntil.HasValue))return;
         nextChat=t+random.Next(memory.MinMinutes*60,memory.MaxMinutes*60+1);
         Say(PickLine());
