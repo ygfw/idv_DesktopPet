@@ -5,3 +5,9 @@ build/
 *.gltf
 model/*.bin
 !DesktopPet/model/model.bin
+
+secrets.dat*
+.env
+.env.*
+memory.xml*
+*.log

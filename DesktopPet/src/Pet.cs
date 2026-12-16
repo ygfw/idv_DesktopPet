@@ -214,7 +214,7 @@ partial class Pet : Window {
         double near=Math.Max(0,Math.Min(1,(.72-Math.Sqrt(dx*dx+dy*dy))*4));
         if(check||autonomous!=Activity.Idle) {
             bool blocked=!memory.Autonomous||held||dragging||menu.IsOpen||pats.Active||t-pats.Last<1.6||
-                planner!=null||notice!=null||dialogue!=null||chat!=null||waveEnd>t||nodEnd>t||
+                planner!=null||notice!=null||smart!=null||dialogue!=null||chat!=null||waveEnd>t||nodEnd>t||
                 memory.Tasks.Any(r=>r.FocusUntil.HasValue);
             if(blocked||near>0)StopAutonomy(t);
             else if(autonomous!=Activity.Idle&&t>=actionEnd) {
@@ -275,6 +275,7 @@ partial class Pet : Window {
         menu.Items.Clear();
         AddItem("我的待办  ·  "+memory.Tasks.Count(r=>!r.Completed.HasValue&&!r.Idea),Plan);
         AddItem("对话设置",DialogueSettings);
+        AddItem("智能设置 · DeepSeek",SmartSettings);
         AddItem(memory.Chat?"关闭闲聊":"开启闲聊",ToggleChat);
         AddMotions();
         AddItem("打招呼  ·  已互动 "+memory.Interactions+" 次",Greet);
