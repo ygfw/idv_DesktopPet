@@ -4,7 +4,39 @@ using System.IO;
 using System.Xml.Serialization;
 using System.Linq;
 
+public class ResultEntry {
+    public DateTime At;
+    public string Text,Target;
+}
+
+public class FollowUp {
+    public string Person,Work;
+    public int Minutes;
+    public DateTime Started,Next;
+    public DateTime? Paused,Finished;
+    public bool Notified;
+    public List<ResultEntry> Log=new List<ResultEntry>();
+    public bool DueAt(DateTime now){return !Finished.HasValue&&!Paused.HasValue&&Next<=now;}
+    public void Resume(DateTime now) {
+        if(!Paused.HasValue)return;
+        var gap=now-Paused.Value;
+        Started+=gap;Next+=gap;Paused=null;
+    }
+    public void Follow(DateTime now) {
+        Log.Add(new ResultEntry{At=now,Text="已跟进"});
+        Next=now.AddMinutes(Minutes);Notified=false;
+    }
+}
+
 public class Reminder {
+    public List<ResultEntry> Log=new List<ResultEntry>();
+    public DateTime? OriginalDue;
+    public bool Carry(DateTime today) {
+        return !Idea&&!Completed.HasValue&&Due.ToLocalTime().Date<today;
+    }
+    public bool OnDay(DateTime day,DateTime today) {
+        return !Idea&&(day==today&&Carry(today)||Due.ToLocalTime().Date==day&&(!Completed.HasValue||day<today));
+    }
     public string Text;
     public DateTime Due;
     public string Step;
@@ -17,6 +49,8 @@ public class Reminder {
 
 public class Memory {
     public int Schema=1;
+    public DateTime LastDigest;
+    public List<FollowUp> Tracking=new List<FollowUp>();
     public bool Wiggle;
     public bool AIThought,AITouch;
     public string AINote;
@@ -34,7 +68,7 @@ public class Memory {
     public List<Reminder> Tasks=new List<Reminder>();
     [XmlAnyElement] public System.Xml.XmlElement[] Future;
     public Reminder Next(Reminder excluded=null) {
-        return Tasks.Where(r=>!r.Completed.HasValue && !r.Idea && r!=excluded)
+        return Tasks.Where(r=>!r.Completed.HasValue && !r.Idea && r!=excluded && (!r.Carry(DateTime.Today)||r.FocusUntil.HasValue||r.Snooze.HasValue))
             .OrderByDescending(r=>r.FocusUntil.HasValue).ThenBy(r=>r.Alert).FirstOrDefault();
     }
 }
@@ -58,10 +92,13 @@ class Store {
             data=Read(file+".bak");
             if(File.Exists(file)) File.Move(file,file+"."+DateTime.UtcNow.Ticks+".damaged");
         }
-        if(data.Schema>1) throw new InvalidDataException("请安装较新的版本，以读取已有记忆。");
+        if(data.Schema>2) throw new InvalidDataException("请安装较新的版本，以读取已有记忆。");
+        if(data.Schema<2&&!File.Exists(file+".pre18"))
+            File.Copy(File.Exists(file)?file:file+".bak",file+".pre18");
         return data;
     }
     public void Save(Memory data) {
+        data.Schema=2;
         var temp=file+".tmp";
         using(var stream=File.Create(temp)) {
             xml.Serialize(stream,data);

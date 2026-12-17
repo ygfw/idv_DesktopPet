@@ -101,6 +101,7 @@ partial class Pet : Window {
         tray.Icon=System.Drawing.Icon.ExtractAssociatedIcon(Forms.Application.ExecutablePath);
         tray.Text=Brand.Name+" · 右键打开待办";
         tray.MouseClick+=(s,e)=>{if(e.Button==Forms.MouseButtons.Right) OpenMenu();};
+        tray.BalloonTipClicked+=(s,e)=>{if(followBalloon)Track();else {Plan();if(editing==null)SelectDay(DateTime.Today);}};
         tray.DoubleClick+=(s,e)=>{SendTo(Forms.Screen.PrimaryScreen,true);Activate();Greet();};
         Loaded+=(s,e)=>{
             Microsoft.Win32.SystemEvents.DisplaySettingsChanged+=DisplayChanged;
@@ -214,6 +215,7 @@ partial class Pet : Window {
         bool check=t>=nextCheck;
         if(check) {
             nextCheck=t+1;
+            WorkTick();
             CheckDue();
             CompanionTick(t);
             ReactAI(null);
@@ -285,6 +287,7 @@ partial class Pet : Window {
     void OpenMenu() {
         if(menu.IsOpen) return;
         menu.Items.Clear();
+        AddItem("工作跟踪  ·  "+memory.Tracking.Count(x=>x.DueAt(DateTime.UtcNow))+" 项到期",()=>Track());
         AddItem("我的待办  ·  "+memory.Tasks.Count(r=>!r.Completed.HasValue&&!r.Idea),Plan);
         AddItem("对话设置",DialogueSettings);
         AddItem("和卢卡聊天 · AI 待办",TalkAI);
@@ -362,9 +365,7 @@ partial class Pet : Window {
         var buttons=Row();
         buttons.Children.Add(ButtonFor("完成",()=>Finish(r),true));
         buttons.Children.Add(ButtonFor("延后 10 分钟",()=>{
-            if(r.Due>DateTime.UtcNow.AddMinutes(10)) {
-                r.Snooze=DateTime.UtcNow.AddMinutes(10);
-            } else {r.Snooze=null;r.Due=DateTime.UtcNow.AddMinutes(10);}
+            r.Snooze=DateTime.UtcNow.AddMinutes(10);
             r.FocusUntil=null;
             Save();Dismiss(r);RefreshPlan();
         },false));

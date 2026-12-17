@@ -68,6 +68,7 @@ partial class Pet {
         chatToggle=new CheckBox {Content="偶尔说句话",IsChecked=memory.Chat,Margin=new Thickness(0,16,0,8)};
         chatToggle.Click+=(s,e)=>{if(memory.Chat!=chatToggle.IsChecked)ToggleChat();};
         rail.Children.Add(chatToggle);
+        rail.Children.Add(ButtonFor("工作跟踪",()=>Track(),false));
         rail.Children.Add(ButtonFor("和卢卡聊天",TalkAI,true));
         rail.Children.Add(ButtonFor("对话设置",DialogueSettings,false));
         var body=new DockPanel {Margin=new Thickness(width<740?12:24,20,width<740?12:24,12)};
@@ -151,7 +152,7 @@ partial class Pet {
                 cell.Background=date==DateTime.Today?Brushes.White:Brushes.Transparent;
                 cell.Foreground=date.Month==month.Month?Ink:Brushes.DarkGray;
             }
-            int n=counts[date].Count();
+            int n=counts[date].Count()+(date==DateTime.Today?memory.Tasks.Count(x=>x.Carry(date)):0);
             if(n>0) {
                 cell.FontWeight=FontWeights.Bold;
                 cell.BorderThickness=new Thickness(0,0,0,3);
@@ -163,12 +164,13 @@ partial class Pet {
         calendar.Children.Add(ButtonFor("回到今天",()=>SelectDay(DateTime.Today),false));
     }
     bool Match(Reminder r,string mode) {
+        if(mode=="日期")return r.OnDay(day,DateTime.Today);
         if(mode=="已完成")return r.Completed.HasValue;
         if(r.Completed.HasValue)return false;
         if(mode=="想法箱")return r.Idea;
         if(r.Idea)return false;
         if(mode=="待改期")return r.Alert<DateTime.UtcNow;
-        if(mode=="日期")return r.Due.ToLocalTime().Date==day;
+
         return true;
     }
     void RefreshPlan() {
@@ -192,22 +194,33 @@ partial class Pet {
         string query=search.Text.Trim();
         heading.Text=query!=""?"搜索结果":filter=="日期"?day.ToString("M 月 d 日  ddd",System.Globalization.CultureInfo.GetCultureInfo("zh-CN")):filter;
         var matches=memory.Tasks.Where(r=>query.Length>0?
-            (r.Text+" "+r.Step).IndexOf(query,StringComparison.CurrentCultureIgnoreCase)>=0:Match(r,filter))
+            (r.Text+" "+r.Step+" "+String.Join(" ",r.Log.Select(x=>x.Text+" "+x.Target))).IndexOf(query,StringComparison.CurrentCultureIgnoreCase)>=0:Match(r,filter))
             .OrderByDescending(r=>r.FocusUntil.HasValue).ThenBy(r=>r.Completed.HasValue?-r.Completed.Value.Ticks:r.Due.Ticks).ToList();
         UpdateStatus();
         if(matches.Count==0)items.Children.Add(Note(query!=""?"没有找到，换个词试试。":filter=="日期"?"这天还没有安排。点左边的日期就可以换一天。":"这里暂时是空的。"));
+        if(query==""&&filter=="日期"&&day==DateTime.Today) {
+            int inherited=matches.Count(x=>x.Carry(day));
+            if(inherited>0)items.Children.Add(Note("之前未完成 "+inherited+" 项    今天安排 "+(matches.Count-inherited)+" 项"));
+        }
         foreach(var entry in matches) {
             var r=entry;
             var block=new StackPanel();
             bool late=!r.Idea&&!r.Completed.HasValue&&r.Alert<DateTime.UtcNow;
             var stamp=Note(r.Completed.HasValue?"完成于 "+r.Completed.Value.ToLocalTime().ToString("yyyy-MM-dd HH:mm"):
                 r.Idea?"未安排":(late?"可以重新安排   ":"提醒   ")+When(r));
+            bool past=query==""&&filter=="日期"&&day<DateTime.Today;
+            if(past)stamp.Text="历史记录 · "+stamp.Text;
             if(late)stamp.Foreground=Brushes.Sienna;
+            if(!past&&r.Carry(DateTime.Today))stamp.Text="跨天待办  ·  "+When(r);
             block.Children.Add(stamp);
+            if(r.OriginalDue.HasValue)block.Children.Add(Note("最初计划  "+r.OriginalDue.Value.ToLocalTime().ToString("yyyy-MM-dd HH:mm")));
             if(r.Snooze.HasValue)block.Children.Add(Note("稍后继续   "+r.Snooze.Value.ToLocalTime().ToString("MM-dd HH:mm")));
             var text=Label(r.Text,18);text.FontWeight=FontWeights.SemiBold;block.Children.Add(text);
             if(!String.IsNullOrWhiteSpace(r.Step))block.Children.Add(Note("下一步    "+r.Step));
             var row=new WrapPanel();
+            row.Children.Add(ButtonFor("成果 "+r.Log.Count,()=>Journal(r.Text,r.Log,past),false));
+            if(past){block.Children.Add(row);items.Children.Add(Card(block,Brushes.White));continue;}
+            if(r.Completed.HasValue)row.Children.Add(ButtonFor("撤销完成",()=>{r.Completed=null;Save();RefreshPlan();},false));
             if(!r.Completed.HasValue) {
                 if(!r.Idea) {
                     if(r.FocusUntil.HasValue)row.Children.Add(ButtonFor("结束专注",()=>{r.FocusUntil=null;Save();Dismiss(r);RefreshPlan();},true));
@@ -216,7 +229,7 @@ partial class Pet {
                 row.Children.Add(ButtonFor("完成",()=>Finish(r),false));
                 row.Children.Add(ButtonFor(r.Idea?"安排时间":"编辑 / 改期",()=>Edit(r),r.Idea));
                 if(late)row.Children.Add(ButtonFor("延后 30 分钟",()=>{
-                    r.FocusUntil=null;r.Snooze=null;r.Due=DateTime.UtcNow.AddMinutes(30);Save();Dismiss(r);SelectDay(r.Due.ToLocalTime());
+                    r.FocusUntil=null;r.Snooze=DateTime.UtcNow.AddMinutes(30);Save();Dismiss(r);SelectDay(DateTime.Today);
                 },false));
             }
             row.Children.Add(ButtonFor("删除",()=>{
@@ -273,6 +286,7 @@ partial class Pet {
         }
         var r=editing??new Reminder();
         if(editing==null)memory.Tasks.Add(r);
+        if(editing!=null&&!r.Idea&&r.Due!=due&&!r.OriginalDue.HasValue)r.OriginalDue=r.Due;
         r.Text=taskText.Text.Trim();r.Step=stepText.Text.Trim();r.Idea=idea;r.Due=due;r.FocusUntil=null;r.Snooze=null;
         Save();Dismiss(r);ResetInput();search.Clear();
         filter=idea?"想法箱":"日期";

@@ -7,6 +7,8 @@ using System.Threading.Tasks;
 using System.Web.Script.Serialization;
 
 sealed class LucaReply {
+    public string person {get;set;}
+    public int minutes {get;set;}
     public string line {get;set;}
     public string action {get;set;}
     public string title {get;set;}
