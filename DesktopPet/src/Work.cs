@@ -133,7 +133,17 @@ partial class Pet {
         minutes.Margin=new Thickness(0,0,0,6);minutes.ToolTip="1 至 10080 分钟";
         intervalField.Children.Add(minutes);DockChild(fields,intervalField,Dock.Right);
         var who=new StackPanel{Margin=new Thickness(0,0,14,0)};
-        who.Children.Add(Note("负责人"));person.Margin=minutes.Margin;who.Children.Add(person);
+        who.Children.Add(Note("我找谁"));
+        var contact=new DockPanel();
+        var self=ButtonFor("我自己",()=>{person.Text="我自己";work.Focus();},false);
+        self.Margin=new Thickness(6,0,0,6);self.Padding=new Thickness(9,4,9,4);
+        DockChild(contact,self,Dock.Right);
+        person.Margin=minutes.Margin;contact.Children.Add(person);who.Children.Add(contact);
+        person.TextChanged+=(s,e)=>{
+            bool me=person.Text.Trim()=="我自己";
+            self.Background=me?Teal:Brushes.White;
+            self.Foreground=me?Brushes.White:Teal;
+        };
         fields.Children.Add(who);form.Children.Add(fields);
         var actions=new WrapPanel{Margin=new Thickness(0,6,0,0)};form.Children.Add(actions);
         var list=new StackPanel();content.Children.Add(list);
@@ -190,7 +200,7 @@ partial class Pet {
         begin.Click+=(s,e)=>{
             int interval;
             if(person.Text.Trim()==""||work.Text.Trim()==""||!int.TryParse(minutes.Text,out interval)||interval<1||interval>10080){
-                MessageBox.Show(win,"请填写负责人、任务和有效间隔。");return;}
+                MessageBox.Show(win,"请填写要找的人或选择「我自己」，并检查工作内容和跟进间隔。");return;}
             var now=DateTime.UtcNow;
             if(replacing!=null) {
                 if(!replacing.Finished.HasValue)replacing.Finished=replacing.Paused??now;
@@ -201,7 +211,7 @@ partial class Pet {
         };
         actions.Children.Add(ButtonFor("AI 填写",async ()=>{
             string input=work.Text;
-            if(input.Trim()==""||MessageBox.Show(win,"仅将工作内容框中的文字发给 DeepSeek，解析负责人、任务和间隔。继续？","预览",MessageBoxButton.YesNo)!=MessageBoxResult.Yes)return;
+            if(input.Trim()==""||MessageBox.Show(win,"仅将工作内容框中的文字发给 DeepSeek，解析要找的人、任务和间隔。继续？","预览",MessageBoxButton.YesNo)!=MessageBoxResult.Yes)return;
             actions.IsEnabled=form.IsEnabled=false;
             try {
                 var r=await RequestAI("提取 person 负责人、title 工作内容、minutes 跟进间隔整数分钟。未提供的字段留空或为0。",new {input},CancellationToken.None);

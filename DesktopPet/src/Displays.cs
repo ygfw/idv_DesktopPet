@@ -40,7 +40,7 @@ partial class Pet {
         if(save) RememberPosition();
     }
     void AddDisplays() {
-        var menuItem=new MenuItem {Header="移动到显示器"};
+        var menuItem=new MenuItem {Header="移动到显示器",Icon="\uE7F4"};
         var screens=Screen.AllScreens.OrderByDescending(s=>s.Primary).ThenBy(s=>s.Bounds.Left).ToArray();
         for(int i=0;i<screens.Length;i++) {
             var screen=screens[i];

@@ -189,7 +189,7 @@ partial class Pet : Window {
             !task.FocusUntil.HasValue && task.Alert<=DateTime.UtcNow;
     }
     void AddMotions() {
-        var submenu=new MenuItem {Header="动作"};
+        var submenu=new MenuItem {Header="动作",Icon="\uE768"};
         string[] names={"恢复待机","举手欢呼","盘腿思考","转身舞步","捧脸跳跃","左右摇摆","委屈哭泣","生气跺脚"};
         for(int i=0;i<names.Length;i++) {
             Motion choice=(Motion)i;
@@ -278,35 +278,46 @@ partial class Pet : Window {
         actor.Pose(t,wave,Ease(nodEnd-t,1.1),dragging?1:0,gaze+joy*pats.Look,stretch,pitch+joy*pats.Nuzzle,
             joy*pats.Lean+(near>0||dragging?0:Ease(tiltEnd-t,2.5)),hop:hop,wiggle:stance);
     }
-    void AddItem(string title,Action action) {
-        var item=new MenuItem {Header=title,Padding=new Thickness(8,5,8,5)};
+    void AddItem(string title,string symbol,Action action,string detail=null) {
+        var item=new MenuItem{Header=title,Icon=symbol,Tag=detail};
         item.Click+=(s,e)=>action();
         menu.Items.Add(item);
     }
     internal static Actor CreateActor() {return new Actor();}
-    void OpenMenu() {
-        if(menu.IsOpen) return;
+    void PopulateMenu() {
         menu.Items.Clear();
-        AddItem("工作跟踪  ·  "+memory.Tracking.Count(x=>x.DueAt(DateTime.UtcNow))+" 项到期",()=>Track());
-        AddItem("我的待办  ·  "+memory.Tasks.Count(r=>!r.Completed.HasValue&&!r.Idea),Plan);
-        AddItem("对话设置",DialogueSettings);
-        AddItem("和卢卡聊天 · AI 待办",TalkAI);
-        AddItem("智能设置 · DeepSeek",SmartSettings);
-        AddItem(memory.Chat?"关闭闲聊":"开启闲聊",ToggleChat);
+        int due=memory.Tracking.Count(x=>x.DueAt(DateTime.UtcNow));
+        int tasks=memory.Tasks.Count(r=>!r.Completed.HasValue&&!r.Idea);
+        AddItem("和卢卡聊天","\uE8BD",TalkAI,"AI 待办");
+        AddItem("我的待办","\uE73A",Plan,tasks==0?null:tasks+" 项");
+        AddItem("工作跟踪","\uE916",()=>Track(),due==0?null:due+" 项到期");
+        menu.Items.Add(new Separator());
+        AddItem("打招呼","\uE899",Greet,memory.Interactions+" 次");
         AddMotions();
-        AddItem("打招呼  ·  已互动 "+memory.Interactions+" 次",Greet);
+        AddItem(memory.Chat?"关闭闲聊":"开启闲聊","\uE8F2",ToggleChat);
+        AddItem("对话设置","\uE8C8",DialogueSettings);
+        AddItem("智能设置","\uE713",SmartSettings,"DeepSeek");
         menu.Items.Add(new Separator());
         AddDisplays();
-        AddItem(Topmost?"取消置顶":"始终置顶",()=>{memory.OnTop=Topmost=!Topmost;Save();});
+        AddItem(Topmost?"取消置顶":"始终置顶","\uE718",()=>{memory.OnTop=Topmost=!Topmost;Save();});
+        var sizes=new MenuItem{Header="桌宠大小",Icon="\uE740"};
         foreach(int h in new[]{176,264,374}) {
             int size=h;
-            AddItem((Height==size?"✓  ":"    ")+(size==176?"小号":size==264?"中号":"大号"),()=>{
+            var option=new MenuItem{Header=size==176?"小号":size==264?"中号":"大号",IsChecked=Height==size};
+            option.Click+=(s,e)=>{
                 double bottom=Top+Height,center=Left+Width/2;
                 ResizePet(size);Move(center-Width/2,bottom-Height);RememberPosition();
-            });
+            };
+            sizes.Items.Add(option);
         }
+        menu.Items.Add(sizes);
         menu.Items.Add(new Separator());
-        AddItem("退出",Close);
+        AddItem("退出","\uE7E8",Close);
+        StylePopup(menu);
+    }
+    void OpenMenu() {
+        if(menu.IsOpen)return;
+        PopulateMenu();
         menu.Placement=System.Windows.Controls.Primitives.PlacementMode.MousePoint;
         menu.IsOpen=true;
     }

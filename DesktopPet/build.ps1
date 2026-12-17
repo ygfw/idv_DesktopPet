@@ -4,7 +4,7 @@ $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 $fw = 'C:\Windows\Microsoft.NET\Framework64\v4.0.30319'
 $out = Join-Path $here 'build'
 if ($CheckBuild) { $out = Join-Path $out "check" }
-if ($CheckBuild -and $LucaPreview) { $out = Join-Path $out "1.8-ui" }
+if ($CheckBuild -and $LucaPreview) { $out = Join-Path $out "1.8.1" }
 if ($LucaPreview) {
     $out = Join-Path $out 'LucaAI'
     $sourcesFlag = '/define:LUCA_PREVIEW'
