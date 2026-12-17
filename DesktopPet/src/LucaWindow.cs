@@ -60,10 +60,9 @@ partial class Pet {
         if(conversation!=null){conversation.Activate();return;}
         generation++;
         var panel=new StackPanel();
-        var win=conversation=PanelWindow("卢卡 · 智能助手",510,panel);
+        var win=conversation=PanelWindow("卢卡 · 智能助手",510,panel,"卢卡的实验手记","和卢卡聊聊，或把想法拆成几个小步骤");
         var cancelAI=new CancellationTokenSource();
         var history=new List<string>();
-        panel.Children.Add(WorkshopTitle("卢卡的实验手记","和卢卡聊聊，或把想法拆成几个小步骤"));
         bool taskMode=false;
         var tabs=new System.Windows.Controls.Primitives.UniformGrid{Rows=1,Columns=2};
         var chatTab=ButtonFor("自由对话",()=>{},true);
@@ -103,7 +102,7 @@ partial class Pet {
         var notes=new StackPanel();
         notes.Children.Add(Label("仅保存在本机。勾选下方选项才随自由对话发送。清空后点击保存即可删除。",13));
         notes.Children.Add(note);
-        var share=new CheckBox{Content="本次窗口的自由对话附带已保存记忆",Margin=new Thickness(0,6,0,6)};
+        var share=new CheckBox{Template=SwitchTemplate,Content="本次窗口的自由对话附带已保存记忆",Margin=new Thickness(0,6,0,6)};
         notes.Children.Add(share);
         notes.Children.Add(ButtonFor("保存记忆",()=>{
             memory.AINote=note.Text.Trim();Save();

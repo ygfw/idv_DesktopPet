@@ -19,10 +19,7 @@ partial class Pet {
         dialogue.Left=area.Left+(area.Width-dialogue.Width)/2;
         dialogue.Top=area.Top+Math.Max(0,(area.Height-560)/2);
         dialogue.Closed+=(s,e)=>{dialogue=null;enabled=null;};
-        var heading=Label(Brand.Name+"会说些什么？",21);
-        heading.FontWeight=FontWeights.SemiBold;
-        panel.Children.Add(heading);
-        enabled=new CheckBox {Content="开启随机闲聊",IsChecked=memory.Chat,Margin=new Thickness(0,7,0,10)};
+        enabled=new CheckBox{Template=SwitchTemplate,Content="开启随机闲聊",IsChecked=memory.Chat,Margin=new Thickness(0,7,0,10)};
         panel.Children.Add(enabled);
         panel.Children.Add(Note("每行一句，随机抽取。把光标放在某一行即可预览气泡。"));
         var editor=Input(24000);

@@ -16,11 +16,11 @@ partial class Pet {
     TextBox taskText,stepText,timeText,search;
     Button submit,cancel,capture;
     ScrollViewer scroll;
-    static readonly Brush Mist=new SolidColorBrush(Color.FromRgb(231,241,237));
-    static readonly Brush Fog=new SolidColorBrush(Color.FromRgb(245,247,246));
-    static readonly Brush Muted=new SolidColorBrush(Color.FromRgb(81,102,104));
+    static readonly Brush Mist=new SolidColorBrush(Color.FromRgb(237,234,248));
+    static readonly Brush Fog=new SolidColorBrush(Color.FromRgb(248,247,252));
+    static readonly Brush Muted=new SolidColorBrush(Color.FromRgb(96,92,118));
     static TextBox Input(int length) {
-        return new TextBox {MaxLength=length,Padding=new Thickness(8),Margin=new Thickness(0,3,5,7),
+        return new TextBox {Template=FieldTemplate,MaxLength=length,Padding=new Thickness(8),Margin=new Thickness(0,3,5,7),
             BorderBrush=LineBrush,FontSize=15,Foreground=Ink,Background=Brushes.White};
     }
     static Border Card(UIElement child,Brush color) {
@@ -65,7 +65,7 @@ partial class Pet {
         search=Input(100);
         search.TextChanged+=(s,e)=>{RenderList();scroll.ScrollToTop();};
         rail.Children.Add(search);
-        chatToggle=new CheckBox {Content="偶尔说句话",IsChecked=memory.Chat,Margin=new Thickness(0,16,0,8)};
+        chatToggle=new CheckBox{Template=SwitchTemplate,Content="偶尔说句话",IsChecked=memory.Chat,Margin=new Thickness(0,16,0,8)};
         chatToggle.Click+=(s,e)=>{if(memory.Chat!=chatToggle.IsChecked)ToggleChat();};
         rail.Children.Add(chatToggle);
         rail.Children.Add(ButtonFor("工作跟踪",()=>Track(),false));
@@ -156,7 +156,7 @@ partial class Pet {
             if(n>0) {
                 cell.FontWeight=FontWeights.Bold;
                 cell.BorderThickness=new Thickness(0,0,0,3);
-                cell.BorderBrush=Brushes.DarkGoldenrod;
+                cell.BorderBrush=Teal;
             }
             cell.ToolTip=date.ToString("yyyy-MM-dd")+"   "+n+" 件待办";
             grid.Children.Add(cell);

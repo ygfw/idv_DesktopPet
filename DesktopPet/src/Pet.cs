@@ -18,7 +18,7 @@ partial class Pet : Window {
     readonly Stopwatch clock=Stopwatch.StartNew();
     readonly DispatcherTimer timer=new DispatcherTimer();
     readonly Forms.NotifyIcon tray=new Forms.NotifyIcon();
-    readonly ContextMenu menu=new ContextMenu();
+    readonly ContextMenu menu=new ContextMenu{Background=Paper,Foreground=Ink,FontFamily=new FontFamily("Microsoft YaHei UI"),FontSize=14,Padding=new Thickness(6),BorderBrush=LineBrush};
     Window planner,notice;
     Reminder active;
     Point down,origin;
@@ -26,9 +26,9 @@ partial class Pet : Window {
     double waveEnd,nodEnd,nextCheck,gaze,stretchEnd;
     DateTime quietUntil;
     readonly Random random=new Random();
-    static readonly Brush Ink=new SolidColorBrush(Color.FromRgb(35,47,61));
-    static readonly Brush Teal=new SolidColorBrush(Color.FromRgb(23,100,96));
-    static readonly Brush Paper=new SolidColorBrush(Color.FromRgb(241,246,245));
+    static readonly Brush Ink=new SolidColorBrush(Color.FromRgb(42,39,62));
+    static readonly Brush Teal=new SolidColorBrush(Color.FromRgb(101,80,183));
+    static readonly Brush Paper=new SolidColorBrush(Color.FromRgb(248,247,252));
 
     [STAThread] static void Main() {
         bool first;
@@ -321,12 +321,13 @@ partial class Pet : Window {
         return button;
     }
     static StackPanel Row() { return new StackPanel {Orientation=Orientation.Horizontal}; }
-    Window PanelWindow(string title,double width,StackPanel panel) {
-        return new Window {Title=title,Owner=this,Width=width,Background=Paper,Foreground=Ink,FontFamily=new FontFamily("Microsoft YaHei UI"),
+    Window PanelWindow(string title,double width,StackPanel panel,string caption=null,string summary="") {
+        var win=new Window {Title=title,Owner=this,Width=width+18,Background=Paper,Foreground=Ink,FontFamily=new FontFamily("Microsoft YaHei UI"),
             FontSize=14,SizeToContent=SizeToContent.Height,ResizeMode=ResizeMode.NoResize,WindowStartupLocation=WindowStartupLocation.CenterScreen,
             MaxHeight=SystemParameters.WorkArea.Height-16,
-            Content=new ScrollViewer {Background=Paper,VerticalScrollBarVisibility=ScrollBarVisibility.Auto,
-                Content=new Border {Padding=new Thickness(20),Child=panel}}};
+            ShowInTaskbar=false};
+        Frame(win,panel,caption??title,summary);
+        return win;
     }
     static string When(Reminder r) {return r.Due.ToLocalTime().ToString("yyyy-MM-dd HH:mm");}
     void PositionNotice() { PlaceBubble(notice,false); }

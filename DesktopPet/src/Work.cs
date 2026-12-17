@@ -39,8 +39,7 @@ partial class Pet {
     }
     void Journal(string title,List<ResultEntry> log,bool readOnly) {
         var panel=new StackPanel();
-        var win=PanelWindow("工作成果",480,panel);
-        panel.Children.Add(WorkshopTitle("工作成果",title));
+        var win=PanelWindow("工作成果",480,panel,"工作成果",title);
         var list=new StackPanel();
         panel.Children.Add(new ScrollViewer{Content=list,MaxHeight=260,VerticalScrollBarVisibility=ScrollBarVisibility.Auto});
         var body=Input(2000);body.AcceptsReturn=true;body.TextWrapping=TextWrapping.Wrap;body.Height=85;
@@ -117,24 +116,36 @@ partial class Pet {
         var panel=new StackPanel();
         var win=tracking=PanelWindow("工作跟踪",470,panel);
         win.Topmost=true;
-        var tools=Row();panel.Children.Add(tools);
-        var content=new StackPanel();panel.Children.Add(content);
+        var content=panel;
         var person=Input(40);var work=Input(100);var minutes=Input(5);minutes.Text="120";
-        tools.Children.Add(ButtonFor("折叠 / 展开",()=>content.Visibility=content.IsVisible?Visibility.Collapsed:Visibility.Visible,false));
-        tools.Children.Add(ButtonFor("切换置顶",()=>win.Topmost=!win.Topmost,false));
         var form=new StackPanel();
-        content.Children.Add(form);
-        form.Children.Add(Label("负责人",14));form.Children.Add(person);
-        form.Children.Add(Label("工作内容",14));form.Children.Add(Note("AI 示例：小林负责数据标注，每两小时跟进一次"));form.Children.Add(work);
-        form.Children.Add(Note("跟进间隔（分钟，1 至 10080）"));form.Children.Add(minutes);
-        var actions=Row();form.Children.Add(actions);
+        var box=Card(form,Brushes.White);
+        box.BorderBrush=LineBrush;box.BorderThickness=new Thickness(1);
+        content.Children.Add(box);
+        var heading=Label("新建跟踪",16);heading.FontWeight=FontWeights.SemiBold;form.Children.Add(heading);
+        form.Children.Add(Note("工作内容"));
+        work.Margin=new Thickness(0,0,0,2);
+        form.Children.Add(work);
+        form.Children.Add(Note("试试 AI 填写：小林负责数据标注，每两小时跟进"));
+        var fields=new DockPanel();
+        var intervalField=new StackPanel{Width=154};
+        intervalField.Children.Add(Note("跟进间隔（分钟）"));
+        minutes.Margin=new Thickness(0,0,0,6);minutes.ToolTip="1 至 10080 分钟";
+        intervalField.Children.Add(minutes);DockChild(fields,intervalField,Dock.Right);
+        var who=new StackPanel{Margin=new Thickness(0,0,14,0)};
+        who.Children.Add(Note("负责人"));person.Margin=minutes.Margin;who.Children.Add(person);
+        fields.Children.Add(who);form.Children.Add(fields);
+        var actions=new WrapPanel{Margin=new Thickness(0,6,0,0)};form.Children.Add(actions);
         var list=new StackPanel();content.Children.Add(list);
         var times=new Dictionary<FollowUp,TextBlock>();
-        var archive=new CheckBox{Content="查看已完成",Margin=new Thickness(0,8,0,12)};
-        form.Children.Add(archive);
+        var archive=new CheckBox{Template=SwitchTemplate,Content="查看已完成",Margin=new Thickness(0,8,0,12)};
+        var strip=new DockPanel();
+        archive.Content="已归档";DockChild(strip,archive,Dock.Right);
+        var group=Label("进行中",16);group.FontWeight=FontWeights.Bold;strip.Children.Add(group);
+        content.Children.Insert(1,strip);
         drawTracking=()=>{
             var now=DateTime.UtcNow;
-            win.Title="工作跟踪  ·  "+memory.Tracking.Count(x=>x.DueAt(now))+" 项到期";
+            win.Title=memory.Tracking.Count(x=>!x.Finished.HasValue)+" 项跟踪中     /     "+memory.Tracking.Count(x=>x.DueAt(now))+" 项待跟进";
             foreach(var pair in times) {
                 var x=pair.Key;
                 pair.Value.Foreground=x.DueAt(now)?Brushes.Firebrick:Muted;
@@ -143,12 +154,13 @@ partial class Pet {
             }
         };
         FollowUp replacing=null;
-        var begin=ButtonFor("开始跟踪",()=>{},true);
-        var cancel=ButtonFor("取消更换",()=>{replacing=null;begin.Content="开始跟踪";person.Clear();work.Clear();},false);
+        var begin=ButtonFor("＋  开始跟踪",()=>{},true);
+        var cancel=ButtonFor("取消更换",()=>{replacing=null;begin.Content="＋  开始跟踪";person.Clear();work.Clear();},false);
         cancel.Visibility=Visibility.Collapsed;
         cancel.Click+=(s,e)=>cancel.Visibility=Visibility.Collapsed;
         Action render=null;
         render=()=>{
+            group.Text=archive.IsChecked==true?"已归档":"进行中";
             times.Clear();list.Children.Clear();
             foreach(var entry in memory.Tracking.Where(z=>z.Finished.HasValue==(archive.IsChecked==true)).OrderBy(z=>z.Next)) {
                 var x=entry;
@@ -170,6 +182,7 @@ partial class Pet {
                 row.Children.Add(ButtonFor("进展",()=>Journal(x.Person+"  "+x.Work,x.Log,false),false));
                 list.Children.Add(Card(card,Brushes.White));
             }
+            if(times.Count==0)list.Children.Add(Note(archive.IsChecked==true?"还没有归档记录。":"暂无跟踪项，创建后会在这里显示倒计时。"));
             drawTracking();
         };
         archive.Click+=(s,e)=>render();
@@ -181,7 +194,7 @@ partial class Pet {
             var now=DateTime.UtcNow;
             if(replacing!=null) {
                 if(!replacing.Finished.HasValue)replacing.Finished=replacing.Paused??now;
-                replacing=null;begin.Content="开始跟踪";cancel.Visibility=Visibility.Collapsed;
+                replacing=null;begin.Content="＋  开始跟踪";cancel.Visibility=Visibility.Collapsed;
             }
             memory.Tracking.Add(new FollowUp{Person=person.Text.Trim(),Work=work.Text.Trim(),Started=now,Minutes=interval,Next=now.AddMinutes(interval)});
             work.Clear();archive.IsChecked=false;Save();render();

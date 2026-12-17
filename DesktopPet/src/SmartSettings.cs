@@ -13,14 +13,13 @@ partial class Pet {
         var folder=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),Brand.Folder);
         var vault=new KeyStore(folder);
         var panel=new StackPanel();
-        var window=smart=PanelWindow(Brand.Name+" · 智能设置",490,panel);
+        var window=smart=PanelWindow(Brand.Name+" · 智能设置",490,panel,"智能设置","DeepSeek 密钥由当前 Windows 账户加密保存");
         var cancel=new CancellationTokenSource();
-        var key=new PasswordBox {MaxLength=512,Padding=new Thickness(9),FontSize=16,BorderBrush=LineBrush};
-        var status=Label("",14);status.Foreground=Teal;
+        var key=new PasswordBox {Template=FieldTemplate,MaxLength=512,Padding=new Thickness(9),FontSize=16,BorderBrush=LineBrush};
+        var status=Label("",14);status.Foreground=Teal;status.Margin=new Thickness(0);
         var saved=Note("");
         Action refresh=()=>saved.Text=vault.Exists?"已保存密钥。留空可测试已存密钥，输入新密钥可替换。":"尚未配置。请粘贴 DeepSeek API Key。";
         refresh();
-        panel.Children.Add(WorkshopTitle("智能设置","DeepSeek 密钥由当前 Windows 账户加密保存"));
         panel.Children.Add(Label("API Key",16));
         panel.Children.Add(saved);
         panel.Children.Add(key);
@@ -30,8 +29,8 @@ partial class Pet {
         panel.Children.Add(row);
         panel.Children.Add(new Separator{Margin=new Thickness(0,14,0,12)});
         panel.Children.Add(Label("自动互动",17));
-        var touch=new CheckBox{Content="AI 互动反馈（点击、摸头、拖动，每 45 秒最多一次）",IsChecked=memory.AITouch};
-        var thought=new CheckBox{Content="AI 自主思考（白天，每 30 分钟最多一次）",IsChecked=memory.AIThought};
+        var touch=new CheckBox{Template=SwitchTemplate,Content="AI 互动反馈（点击、摸头、拖动，每 45 秒最多一次）",IsChecked=memory.AITouch};
+        var thought=new CheckBox{Template=SwitchTemplate,Content="AI 自主思考（白天，每 30 分钟最多一次）",IsChecked=memory.AIThought};
         touch.Margin=thought.Margin=new Thickness(0,7,0,7);
         panel.Children.Add(touch);panel.Children.Add(thought);
         panel.Children.Add(Note("开启后会发送互动类型和角色属性，消耗 API 额度。关闭闲聊可暂停两项。"));
