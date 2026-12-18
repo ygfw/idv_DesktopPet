@@ -4,15 +4,16 @@
 
 仓库中的 DesktopPet 为通用版源码，Release 提供独立的分享版安装包。换模型时请只放入你有权使用的模型。
 
-## 最新分享版 1.8.6
+## 最新分享版 1.8.7
 
-[下载 Windows 安装包（卢卡与赫南多）](https://github.com/ygfw/idv_DesktopPet/raw/refs/heads/main/Release/LucaPet-Share-1.8.6-Setup.exe)
+[下载 Windows 安装包（卢卡与赫南多）](https://github.com/ygfw/idv_DesktopPet/raw/refs/heads/main/Release/LucaPet-Share-1.8.7-Setup.exe)
 
 - 10 套外观，包含蛭、灵犀妙探、Rice 和赫南多初始时装，仅排除卢卡原版，退出后重新启动可恢复上次保存的桌面位置。
+- 右键打开工作回顾，按日或周汇总当前保存的完成记录和成果，支持复制、编辑和导出 Markdown。到期的跟踪项可以稍后 10 分钟提醒。完成人工编辑后请先导出。报告不包含附件字段。新功能无需联网。
 - 支持跨天待办、成果记录、工作跟踪和「我自己」快捷选择。
 - 分享版使用独立目录 LucaPetShare18，不会自动导入其他版本的待办或密钥。更新本系列前请先退出。
 - DeepSeek 需要自行配置密钥。AI 对话和任务助手会向 DeepSeek 发送相关输入，自动互动可选，可能产生费用。
-- 安装包未签名。SHA-256 为 `AE9824C97F5EC75FBE2633ABF69FFF15131594BB6770D67FD6A7BD277A7B3B8E`。
+- 安装包未签名。SHA-256 为 `AD80C87B2EF516B123C9584D9AEAF1B805837414AC80C02498466044496B8458`。
 
 ## 历史安装包
 
