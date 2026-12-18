@@ -4,15 +4,15 @@
 
 仓库中的 DesktopPet 为通用版源码，Release 提供独立的分享版安装包。换模型时请只放入你有权使用的模型。
 
-## 最新分享版 1.8.4
+## 最新分享版 1.8.5
 
-[下载 Windows 安装包（卢卡与赫南多）](https://github.com/ygfw/idv_DesktopPet/raw/refs/heads/main/Release/LucaPet-Share-1.8.4-Setup.exe)
+[下载 Windows 安装包（卢卡与赫南多）](https://github.com/ygfw/idv_DesktopPet/raw/refs/heads/main/Release/LucaPet-Share-1.8.5-Setup.exe)
 
-- 6 套外观，退出后重新启动可恢复上次保存的桌面位置。
+- 9 套外观，新增蛭、灵犀妙探和 Rice，不含两位角色的原皮，退出后重新启动可恢复上次保存的桌面位置。
 - 支持跨天待办、成果记录、工作跟踪和「我自己」快捷选择。
 - 分享版使用独立目录 LucaPetShare18，不会自动导入其他版本的待办或密钥。更新本系列前请先退出。
 - DeepSeek 需要自行配置密钥。AI 对话和任务助手会向 DeepSeek 发送相关输入，自动互动可选，可能产生费用。
-- 安装包未签名。SHA-256 为 `0E36368551FD5C1382691E7C0FBCC247F154D5285AE4747D2740A4844CD835EF`。
+- 安装包未签名。SHA-256 为 `B5E932DBA08036E14B121323B306B704D2E3D687F0A7FEC5C1923BC7537939C0`。
 
 ## 历史安装包
 
