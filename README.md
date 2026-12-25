@@ -4,9 +4,11 @@
 
 仓库中的 DesktopPet 为通用版源码，Release 提供独立的分享版安装包。换模型时请只放入你有权使用的模型。
 
-## 最新分享版 1.8.33
+## 最新分享版 1.8.36
 
-[下载 Windows 安装包（卢卡、赫南多和艾格）](https://github.com/ygfw/idv_DesktopPet/raw/refs/heads/main/Release/LucaPet-Share-1.8.33-Setup.exe)
+[下载 Windows 安装包（卢卡、赫南多和艾格）](https://github.com/ygfw/idv_DesktopPet/raw/refs/heads/main/Release/LucaPet-Share-1.8.36-Setup.exe)
+
+- 艾格的沉浸菜单采用蓝金色星盘背景和分层角色动画。选择菜单项时，艾格会平滑转头，待机时会眨眼，羽毛和画笔也会轻轻摆动。
 
 - 在聊天里输入「明天我要提交报告，让小王提供材料」，可在本机拆成个人待办和协作追踪，核对后一起保存。追踪默认每天提醒，不会给对方发消息。
 - 在沉浸主菜单按 F8 或点击人物可切换三种配色。优化了桌宠跟随鼠标转头时的动作过渡。
